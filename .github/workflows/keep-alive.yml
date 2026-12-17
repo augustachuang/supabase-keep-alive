@@ -2,8 +2,7 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # 每 5 天的台灣時間早上 10:00 自動執行一次
-    - cron: '0 2 */5 * *'
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 jobs:
@@ -12,8 +11,10 @@ jobs:
     steps:
       - name: Ping Matcha Notes Database
         run: |
-          curl -f -s -o /dev/null \
-            -H "apikey: sb_publishable_O37EhedxXIqt_IBhIyAO1w_oTrpKklv" \
-            -H "Authorization: Bearer sb_publishable_O37EhedxXIqt_IBhIyAO1w_oTrpKklv" \
-            "https://qlqevjpxixtfttiokldz.supabase.co/rest/v1/matcha_items?select=id&limit=1"
+          for i in 1 2 3 4 5; do
+            curl -fsS --retry 3 --retry-delay 10 -o /dev/null \
+              -H "apikey: sb_publishable_O37EhedxXIqt_IBhIyAO1w_oTrpKklv" \
+              "https://qlqevjpxixtfttiokldz.supabase.co/rest/v1/matcha_items?select=*&limit=20"
+            sleep 2
+          done
           echo "Supabase is awake!"
